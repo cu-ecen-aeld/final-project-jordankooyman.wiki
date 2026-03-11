@@ -1,0 +1,183 @@
+## Project Goals and Motivation
+
+The goal of this project is to develop a **userspace display library** for the **LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc. No existing Linux driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the LD7138 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the OLED display entirely from userspace.
+
+The motivation is to gain hands-on experience integrating a novel display IC into a Linux embedded system - including reading and translating a hardware datasheet into an initialization sequence, managing SPI command/data framing via GPIO, and structuring portable embedded C code with a clean hardware abstraction boundary. A layered architecture is used so that the SPI/GPIO platform layer can later be replaced to port the library to other platforms (e.g., Arduino/ESP32) without touching the display logic.
+
+### Why Userspace (`spidev`) Instead of a Kernel Driver
+
+> **Design Decision Note:** A kernel-space driver (e.g., registering with the Linux framebuffer subsystem `fbdev`, or writing a custom `spi_driver`) would be the more "Linux-correct" approach for a production display driver. However, for the scope of this solo course project, the userspace `spidev` approach was deliberately chosen for the following reasons:
+>
+> 1. **Scope management** - Writing a correct `fbdev` or DRM/KMS kernel driver from scratch is substantial work on its own, separate from the display IC bring-up work. Combining both in a solo 30-45 hour project would make it very difficult to produce a working, complete result.
+> 2. **Faster iteration** - Userspace code can be edited, compiled, and run without rebooting or reloading kernel modules, which significantly shortens the debug loop when working through an undocumented initialization sequence from a datasheet.
+> 3. **Future portability goal** - The primary long-term goal is a library portable to Arduino/ESP32, which have no kernel. A userspace library with a clean HAL boundary achieves this directly; a kernel driver would need to be fully rewritten for that portability goal.
+> 4. **`spidev` is a legitimate Linux interface** - The `spidev` driver is a mainline, well-supported kernel interface specifically designed for userspace SPI access. Using it is the intended approach for exactly this use case.
+>
+> A future extension could wrap this library behind a thin `fbdev` kernel shim, but that is explicitly out of scope here.
+
+### System Architecture Diagram
+
+```
++-------------------------------------------------------+
+|               Userspace Library (C)                   |
+|                                                       |
+|  +-----------------+    +-------------------------+   |
+|  |  Graphics Layer |    |     LD7138 HAL Layer    |   |
+|  |                 |    |  (command encoder,      |   |
+|  |  draw_pixel()   |───▶|   framebuffer mgmt,    |   |
+|  |  draw_rect()    |    |   init sequence,        |   |
+|  |  fill_screen()  |    |   RGB565 pixel writes)  |   |
+|  +-----------------+    +----------+--------------+   |
+|                                    |                  |
+|                     +--------------▼--------------+   |
+|                     |  SPI/GPIO Abstraction Layer |   |
+|                     |  (Linux: spidev ioctl,      |   |
+|                     |   libgpiod for A0/RESET)    |   |
+|                     +--------------+--------------+   |
++------------------------------------|-----------------+
+                                     |
+                     +--------------▼--------------+
+                     |  Kernel (unmodified)        |
+                     |  spidev + spi-bcm2835       |
+                     |  gpiolib / gpiochip         |
+                     +-------------+---------------+
+                                   | SPI Bus + GPIO pins
+                                LD7138 IC
+                                   |
+                             OLED Panel (128x128)
+```
+
+**Data flow:**
+
+1. **Init** - HAL drives `RSTB` low via `libgpiod` (hardware reset, datasheet §8), then sends power-on command sequence over SPI: software reset (`0x01`), oscillator config, set column/row address window (`0x06`/`0x07`), write direction (`0x09`), color mode, then display-on (`0x02`).
+2. **Command vs. Data** - The LD7138 uses the `A0` pin to distinguish commands (A0=low) from pixel data (A0=high). The SPI abstraction layer toggles A0 via `libgpiod` before each `ioctl(SPI_IOC_MESSAGE)` call.
+3. **Pixel writes** - 16-bit RGB565 format. To write a frame: set the X/Y address window, then stream 32,768 bytes (128×128×2) of pixel data with A0 high. The IC auto-increments its GRAM address based on the `WriteDirection` register (`0x09`).
+
+---
+
+## Target Build System
+
+**Buildroot**
+
+The project will use Buildroot to produce a minimal Linux system image for the Raspberry Pi 4 Model B. A custom Buildroot external package will build and deploy the userspace library and demo application. Initial development will be performed on Raspberry Pi OS for rapid iteration before migrating to the Buildroot image.
+
+---
+
+## Hardware Platform
+
+**Raspberry Pi 4 Model B**
+
+Natively supported by Buildroot via the `raspberrypi4_64` defconfig. The BCM2711 SoC includes the `spi-bcm2835` SPI controller driver in mainline Linux, exposed to userspace via `/dev/spidev0.0`. GPIO is accessed via `libgpiod` and `/dev/gpiochip0`.
+
+**Target Display IC:** LDT LD7138
+
+- 128(RGB) x 128 pixel resolution, 65K color (RGB565)
+- Serial interface: SPI-compatible, up to 10MHz write / 2MHz read
+- Internal 262,144-bit Graphics RAM
+- Adjustable frame frequency: 60-120Hz
+- VDD: 1.65-3.6V (compatible with RPi 3.3V GPIO)
+- Control pins: CSB (chip select), A0 (command/data select), RSTB (hardware reset)
+
+---
+
+## Open Source Projects
+
+- **Linux `spidev` kernel driver** - mainline kernel driver exposing SPI bus access to userspace via `/dev/spidev0.x`. Used as-is; no modifications.
+- **`libgpiod`** - mainline Linux userspace GPIO library used to control the A0 (command/data) and RSTB (reset) pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
+- **Buildroot** - embedded Linux build system. Standard packages used to configure the kernel, rootfs, and cross-toolchain.
+
+No third-party display driver libraries are used. The LD7138 command encoder and graphics layer are implemented from scratch based on the datasheet.
+
+---
+
+## Previous Assignment Content
+
+- **Buildroot custom package structure** - the external tree pattern (`Config.in`, `external.mk`, `*.mk`) established in prior assignments is reused directly to package the userspace library and demo application.
+- **Userspace C application structure** - patterns from prior assignment userspace applications (Makefile, cross-compilation) serve as a starting point for the library and demo app build system.
+
+---
+
+## Previously Discussed Course Content Used in This Project
+
+| Course Topic | How It Is Used |
+|---|---|
+| Buildroot custom packages | Custom external package builds and deploys the LD7138 library and demo app into the Buildroot image |
+| Kernel modules & device drivers | `spidev` and `spi-bcm2835` are existing kernel drivers this project depends on; configuring them in Buildroot's kernel config is required |
+| Linux device interfaces | `ioctl()` on `/dev/spidev0.0` and the `libgpiod` API are the primary kernel interfaces used |
+| Cross-compilation & toolchains | Buildroot's aarch64 cross-toolchain is used to compile the userspace library for the RPi4B |
+
+---
+
+## New Content Not Yet Covered in the Course
+
+- **`spidev` userspace SPI API** - using `ioctl(SPI_IOC_MESSAGE)` and `struct spi_ioc_transfer` to perform SPI transactions from userspace; configuring SPI mode, bit order, and clock frequency via `ioctl` flags.
+- **`libgpiod` API** - using `gpiod_chip_open()`, `gpiod_line_request_output()`, and `gpiod_line_set_value()` to control GPIO pins from userspace without relying on the deprecated sysfs GPIO interface.
+- **OLED initialization sequences** - translating the LD7138 datasheet command register table (§5), reset procedure (§7–8), and application guide (§11) into a working C initialization sequence with correct reset timing and power-on ordering.
+- **RGB565 framebuffer management** - managing a 128x128x2 byte software framebuffer in userspace and efficiently transferring it to the IC's GRAM via bulk SPI writes.
+
+---
+
+## Source Code Organization
+
+**a. Buildroot implementation:** This repository ([GitHub Classroom final project repo](https://github.com/cu-ecen-aeld/final-project-jordankooyman)).
+
+**b. Source layout:**
+```
+/
+├── README.md                        ← links to Project Overview wiki
+├── buildroot-external/
+│   ├── Config.in
+│   ├── external.mk
+│   └── package/
+│       └── ld7138/
+│           ├── Config.in
+│           └── ld7138.mk
+└── docs/
+    └── wiring.md                    ← RPi4B GPIO pin mapping to LD7138
+```
+
+**c. Additional repositories:** [LD7138 Linux User Space Interface Driver](https://github.com/jordankooyman/ld7138-userspace-driver)
+```
+/
+├── README.md                        ← links to Project Overview wiki
+├── ld7138/
+│   ├── include/
+│   │   ├── ld7138_hal.h             ← HAL layer API (init, cmd, pixel write)
+│   │   ├── ld7138_spi.h             ← SPI/GPIO abstraction layer API
+│   │   └── ld7138_gfx.h             ← graphics layer API
+│   └── src/
+│       ├── ld7138_hal.c             ← command encoder, init sequence, GRAM writes
+│       ├── ld7138_spi_linux.c       ← Linux spidev + libgpiod implementation
+│       └── ld7138_gfx.c             ← draw_pixel, fill_screen, draw_rect
+├── demo/
+│   └── main.c                       ← demo application (Sprint 3)
+└── docs/
+    ├── wiring.md                    ← RPi4B GPIO pin mapping to LD7138
+    └── LD7138_datasheet.pdf
+```
+
+---
+
+## Schedule
+
+See the [Schedule Page](https://github.com/cu-ecen-aeld/final-project-jordankooyman/wiki/Schedule) for Sprint breakdown, issues, and status.
+
+---
+
+## Team Members
+
+Solo project - [@jordankooyman](https://github.com/jordankooyman)
+
+---
+
+## AI Assistance Log
+
+Links to AI chatbot conversations used in developing this document:
+
+| Date | Tool | Topic / Link |
+|------|------|-------------|
+| 2026-03-06 | Claude (claude.ai) | Userspace vs. kernel driver Architecture Layout and Comparison - [https://claude.ai/share/7987a27a-8f37-41e5-bca1-95ed375d7dba](https://claude.ai/share/7987a27a-8f37-41e5-bca1-95ed375d7dba) |
+| 2026-03-06 | Claude (claude.ai) | Initial proposal drafting, schedule and overview writing, timeline estimation - [https://claude.ai/share/a267eef2-ef16-4761-8308-0fcea6868335](https://claude.ai/share/a267eef2-ef16-4761-8308-0fcea6868335) |
+| | | |
+
+<!--Add a new row for each AI-assisted session related to this document's content.-->
