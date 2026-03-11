@@ -9,6 +9,6 @@
 
 ## Quick Links
 
-- [Main Repository](https://github.com/cu-ecen-aeld/final-project-assignment-jordankooyman)
+- [Main Repository](https://github.com/cu-ecen-aeld/final-project-jordankooyman)
 - [Library Repository](https://github.com/jordankooyman/ld7138-userspace-driver)
-- [Sprint Board](../projects/1)
+- [Sprint Board](https://github.com/jordankooyman/ld7138-userspace-driver/projects)
