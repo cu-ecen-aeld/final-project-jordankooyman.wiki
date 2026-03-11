@@ -11,4 +11,4 @@
 
 - [Main Repository](https://github.com/cu-ecen-aeld/final-project-jordankooyman)
 - [Library Repository](https://github.com/jordankooyman/ld7138-userspace-driver)
-- [Sprint Board](https://github.com/jordankooyman/ld7138-userspace-driver/projects)
+- [Sprint Board](https://github.com/users/jordankooyman/projects/1)
