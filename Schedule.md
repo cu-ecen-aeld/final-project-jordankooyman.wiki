@@ -1,12 +1,10 @@
 ## Team Collaborators
 
-- [[@jordankooyman](https://github.com/jordankooyman)](https://github.com/jordankooyman) - sole contributor.
+- [@jordankooyman](https://github.com/jordankooyman) - sole contributor.
 
 ## GitHub Projects Page
 
-> **[Link to GitHub Projects board - add after creation]**
->
-> Reference example: [[cu-ecen-aeld Project #17](https://github.com/orgs/cu-ecen-aeld/projects/17)](https://github.com/orgs/cu-ecen-aeld/projects/17)
+> **[LD7138 Sprint Schedule](https://github.com/users/jordankooyman/projects/1/)**
 
 ---
 
