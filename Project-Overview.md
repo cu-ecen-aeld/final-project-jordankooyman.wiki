@@ -44,9 +44,12 @@ If the display cannot be made functional, such as due to lacking supporting docu
                      |  gpiolib / gpiochip         |
                      +-------------+---------------+
                                    | SPI Bus + GPIO pins
+                                   |
+                                   | Interface circuitry & power sources
+                                   |
                                 LD7138 IC
                                    |
-                             OLED Panel (128x128)
+                     Transparent OLED Panel (128x64)
 ```
 
 **Data flow:**
