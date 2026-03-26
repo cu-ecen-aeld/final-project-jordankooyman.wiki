@@ -1,8 +1,10 @@
 ## Project Goals and Motivation
 
-The goal of this project is to develop a **userspace display library** for the **LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc. No existing Linux driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the LD7138 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the OLED display entirely from userspace.
+The goal of this project is to develop a **userspace display library** for the **LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc. No existing Linux (or other open source) driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the LD7138 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the OLED display entirely from userspace.
 
 The motivation is to gain hands-on experience integrating a novel display IC into a Linux embedded system - including reading and translating a hardware datasheet into an initialization sequence, managing SPI command/data framing via GPIO, and structuring portable embedded C code with a clean hardware abstraction boundary. A layered architecture is used so that the SPI/GPIO platform layer can later be replaced to port the library to other platforms (e.g., Arduino/ESP32) without touching the display logic.
+
+If the display cannot be made functional, such as due to lacking supporting documentation around the display module itself, with the LD7138 driver IC integrated, then the project will document all findings for the novel display before falling back to using a much more common SPI display and proceed with development using that proven hardware to still explore the same concepts but not produce a novel product.
 
 ### Why Userspace (`spidev`) Instead of a Kernel Driver
 
