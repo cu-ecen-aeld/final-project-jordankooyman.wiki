@@ -118,11 +118,12 @@ No third-party display driver libraries are used. The LD7138 command encoder and
 - **`spidev` userspace SPI API** - using `ioctl(SPI_IOC_MESSAGE)` and `struct spi_ioc_transfer` to perform SPI transactions from userspace; configuring SPI mode, bit order, and clock frequency via `ioctl` flags.
 - **`libgpiod` API** - using `gpiod_chip_open()`, `gpiod_line_request_output()`, and `gpiod_line_set_value()` to control GPIO pins from userspace without relying on the deprecated sysfs GPIO interface.
 - **OLED initialization sequences** - translating the LD7138 datasheet command register table (§5), reset procedure (§7–8), and application guide (§11) into a working C initialization sequence with correct reset timing and power-on ordering.
+- **Display Hardware Bringup** - design, build, and test the interface circuit to connect the display module to the Raspberry Pi 4
 - **RGB565 framebuffer management** - managing a 128x128x2 byte software framebuffer in userspace and efficiently transferring it to the IC's GRAM via bulk SPI writes.
 
 ---
 
-## Source Code Organization
+## Proposed Source Code Organization
 
 **a. Buildroot implementation:** This repository ([GitHub Classroom final project repo](https://github.com/cu-ecen-aeld/final-project-jordankooyman)).
 
