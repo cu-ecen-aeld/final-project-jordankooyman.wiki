@@ -4,7 +4,7 @@
 
 ## GitHub Projects Page
 
-> **[LD7138 Sprint Schedule](https://github.com/users/jordankooyman/projects/1/)**
+> **[SPI Display Sprint Schedule](https://github.com/users/jordankooyman/projects/1/)**
 
 ---
 
