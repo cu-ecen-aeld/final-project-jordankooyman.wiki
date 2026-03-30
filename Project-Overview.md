@@ -1,6 +1,6 @@
 ## Project Goals and Motivation
 
-The goal of this project is to develop a **userspace display library** for the ~~**LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc~~ ILI9488, a popular 320x480 65K-color TFT LCD driver IC. No existing Linux (or other open source) driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the ~~LD7138~~ ILI9488 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the display entirely from userspace.
+The goal of this project is to develop a **userspace display library** for the ~~**LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc~~ ILI9488, a popular 320x480 Color TFT LCD driver IC. No existing Linux (or other open source) driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the ~~LD7138~~ ILI9488 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the display entirely from userspace.
 
 The motivation is to gain hands-on experience integrating a novel display IC into a Linux embedded system - including reading and translating a hardware datasheet into an initialization sequence, managing SPI command/data framing via GPIO, and structuring portable embedded C code with a clean hardware abstraction boundary. A layered architecture is used so that the SPI/GPIO platform layer can later be replaced to port the library to other platforms (e.g., Arduino/ESP32) without touching the display logic.
 
@@ -76,19 +76,19 @@ Natively supported by Buildroot via the `raspberrypi4_64` defconfig. The BCM2711
 
 **Target Display IC:** ~~LDT LD7138~~ ILI9488
 
-- ~~128(RGB) x 128~~ 320(RGB) x 480 pixel resolution, 65K color (RGB565)
+- ~~128(RGB) x 128~~ 320(RGB) x 480 pixel resolution
 - Serial interface: SPI-compatible
 - VDD: 3.3-5.0V (compatible with RPi 3.3V GPIO)
-- Control pins: CS (chip select), Reset (hardware reset)
+- Control pins: CS (chip select), Data/Command (communication type), Reset (hardware reset)
 
 ---
 
 ## Open Source Projects
 
-- **Linux `spidev` kernel driver** - mainline kernel driver exposing SPI bus access to userspace via `/dev/spidev0.x`. Used as-is; no modifications.
-- **`libgpiod`** - mainline Linux userspace GPIO library used to control the ~~A0 (command/data) and RSTB (reset)~~ Reset pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
-- **Buildroot** - embedded Linux build system. Standard packages used to configure the kernel, rootfs, and cross-toolchain.
-
+- **[Linux `spidev` kernel driver](https://github.com/torvalds/linux/blob/master/drivers/spi/spidev.c)** - mainline kernel driver exposing SPI bus access to userspace via `/dev/spidev0.x`. Used as-is; no modifications.
+- **[`libgpiod`](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/)** - mainline Linux userspace GPIO library used to control the ~~A0 (command/data) and RSTB (reset)~~ Reset pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
+- **[Buildroot](https://github.com/buildroot/buildroot)** - embedded Linux build system. Standard packages used to configure the kernel, rootfs, and cross-toolchain.
+- **[ILI9488 Script](https://github.com/adamomd/ILI9488RPIScript)** - A complete ILI9488 implementation to test hardware to ensure everything is working before development work on custom code begins.
 No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command encoder and graphics layer are implemented from scratch based on the datasheet.
 
 ---
@@ -96,7 +96,7 @@ No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command
 ## Previous Assignment Content
 
 - **Buildroot custom package structure** - the external tree pattern (`Config.in`, `external.mk`, `*.mk`) established in prior assignments is reused directly to package the userspace library and demo application.
-- **Userspace C application structure** - patterns from prior assignment userspace applications (Makefile, cross-compilation) serve as a starting point for the library and demo app build system.
+- **Userspace C application structure** - patterns from prior assignment userspace applications (Makefile, cross-compilation) serve as a starting point for the library and demo app build systems.
 
 ---
 
@@ -121,11 +121,15 @@ No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command
 
 ---
 
+## Shared Material
+
+This project is not reusing any previous course content and is not being done in combination with any other courses.
+
+---
+
 ## Proposed Source Code Organization
 
-**a. Buildroot implementation:** This repository ([GitHub Classroom final project repo](https://github.com/cu-ecen-aeld/final-project-jordankooyman)).
-
-**b. Source layout:**
+**a. Buildroot implementation:** This repository ([Buildroot repo](https://github.com/cu-ecen-aeld/final-project-jordankooyman))  **Not Final Structure*
 ```
 /
 ├── README.md                        ← links to Project Overview wiki
@@ -140,7 +144,7 @@ No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command
     └── wiring.md                    ← RPi4B GPIO pin mapping to ~~LD7138~~ ILI9488
 ```
 
-**c. Additional repository:** [ILI9488 Linux User Space Interface Driver](https://github.com/jordankooyman/ili9488-userspace-driver)
+**b. Additional repository:** [ILI9488 Linux User Space Interface Driver](https://github.com/jordankooyman/ili9488-userspace-driver) **Not Final Structure*
 ```
 /
 ├── README.md                        ← links to Project Overview wiki
@@ -160,7 +164,7 @@ No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command
     └── ILI9488_datasheet.pdf
 ```
 
-**d. Additional repository:** [LD7138 Linux User Space Interface Driver](https://github.com/jordankooyman/ld7138-userspace-driver)
+**c. Additional repository:** [LD7138 Linux User Space Interface Driver](https://github.com/jordankooyman/ld7138-userspace-driver)
 ```
 /
 ├── README.md                        ← links to Project Overview wiki
