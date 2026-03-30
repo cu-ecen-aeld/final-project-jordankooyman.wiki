@@ -23,29 +23,35 @@
 
 ## Sprint 1 - RPi Setup, RPiOS Bring-Up & Display Bring-Up
 
-**Goal:** Board set up and configured with RPiOS, SPI wiring confirmed, Display wiring confirmed, LD7138 initializes and writes pixels to the display - all running natively on Raspberry Pi OS for fast iteration.
+**Goal:** Board set up and configured with RPiOS, SPI wiring confirmed, Display wiring confirmed, LD7138 initializes and writes pixels to the display - all running natively on Raspberry Pi OS for fast iteration. Due to LD7138 issues, revised to getting documentation cleaned up and pivoting to fallback display
 
-**Sprint 1 estimated total: 10-18 hours**
+**Sprint 1 total: 16 hours**
 
 ### [Raspberry Pi 4B Hardware Setup and RPiOS Installation](https://github.com/jordankooyman/ld7138-userspace-driver/issues/1)
 
 ### [Wire LD7138 to RPi4B and Confirm SPI Connectivity](https://github.com/jordankooyman/ld7138-userspace-driver/issues/2)
 
+### [Confirm Display Functionality](https://github.com/jordankooyman/ld7138-userspace-driver/issues/10)
+
+### [Fallback: Create New Repo and update documentation for backup display plan](https://github.com/jordankooyman/ld7138-userspace-driver/issues/12)
+
 ---
 
-## Sprint 2 - Buildroot Setup, SPI/HAL Implementation, & Graphics Layer
+## Sprint 2 - Fallback Display Setup & Basic Implementation, Buildroot Setup, & Graphics Layer
 
-**Goal:** Build a minimal Buildroot image for RPi4B, write and test the LD7138 library, and confirm it runs correctly on hardware. Start the graphics layer.
+**Goal:** Build a minimal Buildroot image for RPi4B, write and test the ~~LD7138~~ ILI9488 library, and confirm it runs correctly on hardware. Start the graphics layer.
 
 **Sprint 2 estimated total: 15-22 hours**
 
-### [Implement SPI/GPIO Abstraction Layer (Linux spidev + libgpiod)](https://github.com/jordankooyman/ld7138-userspace-driver/issues/3)
+### [Wire ILI9488 to RPi4 and confirm functionality](https://github.com/jordankooyman/ili9488-userspace-driver/issues/7)
 
-### [Implement LD7138 HAL: Initialization Sequence and Framebuffer Write](https://github.com/jordankooyman/ld7138-userspace-driver/issues/4)
+### [Implement SPI/GPIO Abstraction Layer (Linux spidev + libgpiod)](https://github.com/jordankooyman/ili9488-userspace-driver/issues/1)
 
-### [Implement Graphics Layer (draw_pixel, fill_screen, draw_rect)](https://github.com/jordankooyman/ld7138-userspace-driver/issues/5)
+### [Implement ILI9488 HAL: Initialization Sequence and Control Commands](https://github.com/jordankooyman/ili9488-userspace-driver/issues/8)
 
-### [Set Up Buildroot Environment for RPi4B](https://github.com/jordankooyman/ld7138-userspace-driver/issues/6)
+### [Implement Graphics Layer (draw_pixel, fill_screen, draw_rect)](https://github.com/jordankooyman/ili9488-userspace-driver/issues/3)
+
+### [Set Up Buildroot Environment for RPi4B](https://github.com/jordankooyman/ili9488-userspace-driver/issues/2)
 
 ---
 
@@ -55,13 +61,13 @@
 
 **Sprint 3 estimated total: 10-18 hours**
 
-### [Implement Graphics Layer (draw_pixel, fill_screen, draw_rect)](https://github.com/jordankooyman/ld7138-userspace-driver/issues/5)
+### [Implement Graphics Layer (draw_pixel, fill_screen, draw_rect)](https://github.com/jordankooyman/ili9488-userspace-driver/issues/3)
 
-### [Create Buildroot External Package for LD7138 Library](https://github.com/jordankooyman/ld7138-userspace-driver/issues/7)
+### [Create Buildroot External Package for ILI9488Library](https://github.com/jordankooyman/ili9488-userspace-driver/issues/4)
 
-### [Develop Demo Application](https://github.com/jordankooyman/ld7138-userspace-driver/issues/8)
+### [Develop Demo Application](https://github.com/jordankooyman/ili9488-userspace-driver/issues/5)
 
-### [Code Cleanup & Documentation](https://github.com/jordankooyman/ld7138-userspace-driver/issues/9)
+### [Code Cleanup & Documentation](https://github.com/jordankooyman/ili9488-userspace-driver/issues/6)
 
 ---
 
