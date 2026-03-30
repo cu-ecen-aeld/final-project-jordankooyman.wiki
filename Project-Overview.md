@@ -1,10 +1,10 @@
 ## Project Goals and Motivation
 
-The goal of this project is to develop a **userspace display library** for the **LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc. No existing Linux (or other open source) driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the LD7138 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the OLED display entirely from userspace.
+The goal of this project is to develop a **userspace display library** for the ~~**LD7138**, a 128x128 pixel 65K-color OLED display controller/driver IC manufactured by LDT Inc~~ ILI9488, a popular 320x480 65K-color TFT LCD driver IC. No existing Linux (or other open source) driver exists for this IC, making it a greenfield implementation. The library will enable a Raspberry Pi 4 Model B to communicate with the ~~LD7138~~ ILI9488 over SPI using Linux's existing `spidev` kernel driver and `libgpiod` for GPIO control, rendering pixel data to the display entirely from userspace.
 
 The motivation is to gain hands-on experience integrating a novel display IC into a Linux embedded system - including reading and translating a hardware datasheet into an initialization sequence, managing SPI command/data framing via GPIO, and structuring portable embedded C code with a clean hardware abstraction boundary. A layered architecture is used so that the SPI/GPIO platform layer can later be replaced to port the library to other platforms (e.g., Arduino/ESP32) without touching the display logic.
 
-If the display cannot be made functional, such as due to lacking supporting documentation around the display module itself, with the LD7138 driver IC integrated, then the project will document all findings for the novel display before falling back to using a much more common SPI display and proceed with development using that proven hardware to still explore the same concepts but not produce a novel product.
+Since the LD7138 display cannot be made functional in the time available, due to lacking supporting documentation around the display module itself, with the LD7138 driver IC integrated, the project has documented all findings for the novel display and has fallen back to using a much more common SPI display and proceed with development using that proven hardware to still explore the same concepts but not produce a novel product.
 
 ### Why Userspace (`spidev`) Instead of a Kernel Driver
 
@@ -15,7 +15,7 @@ If the display cannot be made functional, such as due to lacking supporting docu
 > 3. **Future portability goal** - The primary long-term goal is a library portable to Arduino/ESP32, which have no kernel. A userspace library with a clean HAL boundary achieves this directly; a kernel driver would need to be fully rewritten for that portability goal.
 > 4. **`spidev` is a legitimate Linux interface** - The `spidev` driver is a mainline, well-supported kernel interface specifically designed for userspace SPI access. Using it is the intended approach for exactly this use case.
 >
-> A future extension could wrap this library behind a thin `fbdev` kernel shim, but that is explicitly out of scope here.
+> A future extension could wrap this library behind a thin `fbdev` kernel shim, but that is out of scope here.
 
 ### System Architecture Diagram
 
@@ -24,7 +24,7 @@ If the display cannot be made functional, such as due to lacking supporting docu
 |               Userspace Library (C)                   |
 |                                                       |
 |  +-----------------+    +-------------------------+   |
-|  |  Graphics Layer |    |     LD7138 HAL Layer    |   |
+|  |  Graphics Layer |    |     ILI9488 HAL Layer   |   |
 |  |                 |    |  (command encoder,      |   |
 |  |  draw_pixel()   |───▶|   framebuffer mgmt,    |   |
 |  |  draw_rect()    |    |   init sequence,        |   |
@@ -34,25 +34,25 @@ If the display cannot be made functional, such as due to lacking supporting docu
 |                     +--------------▼--------------+   |
 |                     |  SPI/GPIO Abstraction Layer |   |
 |                     |  (Linux: spidev ioctl,      |   |
-|                     |   libgpiod for A0/RESET)    |   |
+|                     |   libgpiod for RESET)       |   |
 |                     +--------------+--------------+   |
 +------------------------------------|-----------------+
                                      |
-                     +--------------▼--------------+
-                     |  Kernel (unmodified)        |
-                     |  spidev + spi-bcm2835       |
-                     |  gpiolib / gpiochip         |
-                     +-------------+---------------+
-                                   | SPI Bus + GPIO pins
-                                   |
-                                   | Interface circuitry & power sources
-                                   |
-                                LD7138 IC
-                                   |
-                     Transparent OLED Panel (128x64)
+                      +--------------▼--------------+
+                      |  Kernel (unmodified)        |
+                      |  spidev + spi-bcm2835       |
+                      |  gpiolib / gpiochip         |
+                      +-------------+---------------+
+                                    | SPI Bus + GPIO pins
+                                    |
+                                    | Interface circuitry & power sources
+                                    |
+                                ILI9488 IC
+                                    |
+                             TFT LCD (320x480)
 ```
 
-**Data flow:**
+**Data flow:** (To Be Updated)
 
 1. **Init** - HAL drives `RSTB` low via `libgpiod` (hardware reset, datasheet §8), then sends power-on command sequence over SPI: software reset (`0x01`), oscillator config, set column/row address window (`0x06`/`0x07`), write direction (`0x09`), color mode, then display-on (`0x02`).
 2. **Command vs. Data** - The LD7138 uses the `A0` pin to distinguish commands (A0=low) from pixel data (A0=high). The SPI abstraction layer toggles A0 via `libgpiod` before each `ioctl(SPI_IOC_MESSAGE)` call.
@@ -74,24 +74,22 @@ The project will use Buildroot to produce a minimal Linux system image for the R
 
 Natively supported by Buildroot via the `raspberrypi4_64` defconfig. The BCM2711 SoC includes the `spi-bcm2835` SPI controller driver in mainline Linux, exposed to userspace via `/dev/spidev0.0`. GPIO is accessed via `libgpiod` and `/dev/gpiochip0`.
 
-**Target Display IC:** LDT LD7138
+**Target Display IC:** ~~LDT LD7138~~ ILI9488
 
-- 128(RGB) x 128 pixel resolution, 65K color (RGB565)
-- Serial interface: SPI-compatible, up to 10MHz write / 2MHz read
-- Internal 262,144-bit Graphics RAM
-- Adjustable frame frequency: 60-120Hz
-- VDD: 1.65-3.6V (compatible with RPi 3.3V GPIO)
-- Control pins: CSB (chip select), A0 (command/data select), RSTB (hardware reset)
+- ~~128(RGB) x 128~~ 320(RGB) x 480 pixel resolution, 65K color (RGB565)
+- Serial interface: SPI-compatible
+- VDD: 3.3-5.0V (compatible with RPi 3.3V GPIO)
+- Control pins: CS (chip select), Reset (hardware reset)
 
 ---
 
 ## Open Source Projects
 
 - **Linux `spidev` kernel driver** - mainline kernel driver exposing SPI bus access to userspace via `/dev/spidev0.x`. Used as-is; no modifications.
-- **`libgpiod`** - mainline Linux userspace GPIO library used to control the A0 (command/data) and RSTB (reset) pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
+- **`libgpiod`** - mainline Linux userspace GPIO library used to control the ~~A0 (command/data) and RSTB (reset)~~ Reset pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
 - **Buildroot** - embedded Linux build system. Standard packages used to configure the kernel, rootfs, and cross-toolchain.
 
-No third-party display driver libraries are used. The LD7138 command encoder and graphics layer are implemented from scratch based on the datasheet.
+No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command encoder and graphics layer are implemented from scratch based on the datasheet.
 
 ---
 
@@ -106,7 +104,7 @@ No third-party display driver libraries are used. The LD7138 command encoder and
 
 | Course Topic | How It Is Used |
 |---|---|
-| Buildroot custom packages | Custom external package builds and deploys the LD7138 library and demo app into the Buildroot image |
+| Buildroot custom packages | Custom external package builds and deploys the ~~LD7138~~ ILI9488 library and demo app into the Buildroot image |
 | Kernel modules & device drivers | `spidev` and `spi-bcm2835` are existing kernel drivers this project depends on; configuring them in Buildroot's kernel config is required |
 | Linux device interfaces | `ioctl()` on `/dev/spidev0.0` and the `libgpiod` API are the primary kernel interfaces used |
 | Cross-compilation & toolchains | Buildroot's aarch64 cross-toolchain is used to compile the userspace library for the RPi4B |
@@ -117,9 +115,9 @@ No third-party display driver libraries are used. The LD7138 command encoder and
 
 - **`spidev` userspace SPI API** - using `ioctl(SPI_IOC_MESSAGE)` and `struct spi_ioc_transfer` to perform SPI transactions from userspace; configuring SPI mode, bit order, and clock frequency via `ioctl` flags.
 - **`libgpiod` API** - using `gpiod_chip_open()`, `gpiod_line_request_output()`, and `gpiod_line_set_value()` to control GPIO pins from userspace without relying on the deprecated sysfs GPIO interface.
-- **OLED initialization sequences** - translating the LD7138 datasheet command register table (§5), reset procedure (§7–8), and application guide (§11) into a working C initialization sequence with correct reset timing and power-on ordering.
+- **Display initialization sequences** - translating the ~~LD7138~~ ILI9488 datasheet command register table, reset procedure, and application guide into a working C initialization sequence with correct reset timing and power-on ordering.
 - **Display Hardware Bringup** - design, build, and test the interface circuit to connect the display module to the Raspberry Pi 4
-- **RGB565 framebuffer management** - managing a 128x128x2 byte software framebuffer in userspace and efficiently transferring it to the IC's GRAM via bulk SPI writes.
+- **RGB565 framebuffer management** - managing a ~~128x128x2~~ 320x480x2 byte software framebuffer in userspace and efficiently transferring it to the IC's GRAM via bulk SPI writes.
 
 ---
 
@@ -135,33 +133,56 @@ No third-party display driver libraries are used. The LD7138 command encoder and
 │   ├── Config.in
 │   ├── external.mk
 │   └── package/
-│       └── ld7138/
+│       └── ili9488/
 │           ├── Config.in
-│           └── ld7138.mk
+│           └── ili9488.mk
 └── docs/
-    └── wiring.md                    ← RPi4B GPIO pin mapping to LD7138
+    └── wiring.md                    ← RPi4B GPIO pin mapping to ~~LD7138~~ ILI9488
 ```
 
-**c. Additional repositories:** [LD7138 Linux User Space Interface Driver](https://github.com/jordankooyman/ld7138-userspace-driver)
+**c. Additional repository:** [ILI9488 Linux User Space Interface Driver](https://github.com/jordankooyman/ili9488-userspace-driver)
 ```
 /
 ├── README.md                        ← links to Project Overview wiki
-├── ld7138/
+├── ili9488/
 │   ├── include/
-│   │   ├── ld7138_hal.h             ← HAL layer API (init, cmd, pixel write)
-│   │   ├── ld7138_spi.h             ← SPI/GPIO abstraction layer API
-│   │   └── ld7138_gfx.h             ← graphics layer API
+│   │   ├── ili9488_hal.h             ← HAL layer API (init, cmd, pixel write)
+│   │   ├── ili9488_spi.h             ← SPI/GPIO abstraction layer API
+│   │   └── ili9488_gfx.h             ← graphics layer API
 │   └── src/
-│       ├── ld7138_hal.c             ← command encoder, init sequence, GRAM writes
-│       ├── ld7138_spi_linux.c       ← Linux spidev + libgpiod implementation
-│       └── ld7138_gfx.c             ← draw_pixel, fill_screen, draw_rect
+│       ├── ili9488_hal.c             ← command encoder, init sequence, GRAM writes
+│       ├── ili9488_spi_linux.c       ← Linux spidev + libgpiod implementation
+│       └── ili9488_gfx.c             ← draw_pixel, fill_screen, draw_rect
 ├── demo/
-│   └── main.c                       ← demo application (Sprint 3)
+│   └── main.c                       ← demo application
 └── docs/
-    ├── wiring.md                    ← RPi4B GPIO pin mapping to LD7138
-    └── LD7138_datasheet.pdf
+    ├── wiring.md                    ← RPi4B GPIO pin mapping to ILI9488
+    └── ILI9488_datasheet.pdf
 ```
 
+**d. Additional repository:** [LD7138 Linux User Space Interface Driver](https://github.com/jordankooyman/ld7138-userspace-driver)
+```
+/
+├── README.md                        ← links to Project Overview wiki
+├── tests/
+│   ├── init_test_1.sh               ← Shell Commands to Run to ensure environment is set up
+│   ├── init_test_2.py               ← Basic python script to test SPI is operational through loopback test
+│   ├── init_test_3.py               ← Basic python script to test GPIO pin control is operational
+│   └── init_test_4.c                ← Basic C program to initialize LD7138 and draw solid colors to screen to test functionality
+└── docs/
+    ├── wiring.md                    ← RPi4B GPIO pin mapping to LD7138
+    ├── LD7138_datasheet.pdf
+    ├── debug_log.md
+    ├── Display Circuit.png
+    ├── Display Driver Block Diagram.png
+    ├── Display Product Specs.png
+    ├── Display in Test Circuit.jpg
+    ├── Full Test Circuit.jpg
+    ├── LD7138 Display Circuit Interface Sketch.jpg
+    ├── LD7138 Display Diagram.png
+    ├── LD7138 Display Pinout.png
+    └── Transparent OLED Display Module.jpg
+```
 ---
 
 ## Schedule
