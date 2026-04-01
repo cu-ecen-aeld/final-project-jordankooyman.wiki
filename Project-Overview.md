@@ -88,7 +88,8 @@ Natively supported by Buildroot via the `raspberrypi4_64` defconfig. The BCM2711
 - **[Linux `spidev` kernel driver](https://github.com/torvalds/linux/blob/master/drivers/spi/spidev.c)** - mainline kernel driver exposing SPI bus access to userspace via `/dev/spidev0.x`. Used as-is; no modifications.
 - **[`libgpiod`](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/)** - mainline Linux userspace GPIO library used to control the ~~A0 (command/data) and RSTB (reset)~~ Reset pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
 - **[Buildroot](https://github.com/buildroot/buildroot)** - embedded Linux build system. Standard packages used to configure the kernel, rootfs, and cross-toolchain.
-- **[ILI9488 Script](https://github.com/adamomd/ILI9488RPIScript)** - A complete ILI9488 implementation to test hardware to ensure everything is working before development work on custom code begins.
+- **[ILI9488 MCU Library](https://github.com/Bodmer/TFT_eSPI)** - A complete ILI9488 implementation to test hardware to ensure everything is working before development work on custom code begins, targeting 32-bit microcontrollers such as the ESP32-S3.
+
 No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command encoder and graphics layer are implemented from scratch based on the datasheet.
 
 ---
@@ -97,6 +98,7 @@ No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command
 
 - **Buildroot custom package structure** - the external tree pattern (`Config.in`, `external.mk`, `*.mk`) established in prior assignments is reused directly to package the userspace library and demo application.
 - **Userspace C application structure** - patterns from prior assignment userspace applications (Makefile, cross-compilation) serve as a starting point for the library and demo app build systems.
+- **Kernel Driver interaction** - how to interact with kernel modules from user space applications
 
 ---
 
@@ -117,7 +119,7 @@ No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command
 - **`libgpiod` API** - using `gpiod_chip_open()`, `gpiod_line_request_output()`, and `gpiod_line_set_value()` to control GPIO pins from userspace without relying on the deprecated sysfs GPIO interface.
 - **Display initialization sequences** - translating the ~~LD7138~~ ILI9488 datasheet command register table, reset procedure, and application guide into a working C initialization sequence with correct reset timing and power-on ordering.
 - **Display Hardware Bringup** - design, build, and test the interface circuit to connect the display module to the Raspberry Pi 4
-- **RGB565 framebuffer management** - managing a ~~128x128x2~~ 320x480x2 byte software framebuffer in userspace and efficiently transferring it to the IC's GRAM via bulk SPI writes.
+- **RGB565 framebuffer management** - managing a ~~128x128x2~~ 320x480x2 byte software framebuffer in userspace and efficiently transferring it to the IC's GRAM via bulk SPI writes. _[To be updated]_
 
 ---
 
@@ -148,6 +150,15 @@ This project is not reusing any previous course content and is not being done in
 ```
 /
 ├── README.md                        ← links to Project Overview wiki
+├── tests/
+│   ├── init_test_1.sh               ← Shell Commands to Run to ensure environment is set up (copied from LD7138 Repo)
+│   ├── init_test_2.py               ← Basic python script to test SPI is operational through loopback test (copied from LD7138 Repo)
+│   ├── init_test_3.py               ← Basic python script to test GPIO pin control is operational (copied from LD7138 Repo)
+│   └── ESP32_ILI9488_Display_Test/
+│       ├── README.md
+│       ├── ESP32_ILI9488_Display_Test.ino
+│       ├── User_Setup.h
+│       └── esp32_ili9488_test_setup.jpg
 ├── ili9488/
 │   ├── include/
 │   │   ├── ili9488_hal.h             ← HAL layer API (init, cmd, pixel write)
