@@ -1,4 +1,4 @@
-# LD7138 OLED Display Driver - Project Wiki
+# SPI Display User Space Driver - Project Wiki
 
 **ECEN 5713 Final Project - Jordan Kooyman**
 
@@ -10,5 +10,6 @@
 ## Quick Links
 
 - [Main Repository](https://github.com/cu-ecen-aeld/final-project-jordankooyman)
-- [Library Repository](https://github.com/jordankooyman/ld7138-userspace-driver)
+- [Library Repository](https://github.com/jordankooyman/ili9488-userspace-driver)
+- [Previous Display Attempt Repository](https://github.com/jordankooyman/ld7138-userspace-driver)
 - [Sprint Board](https://github.com/users/jordankooyman/projects/1)
