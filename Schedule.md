@@ -8,14 +8,14 @@
 
 ---
 
-## Sprint Schedule Overview (estimate)
+## Sprint Schedule Overview
 
-| Sprint | Focus | Estimated Hours | Goal |
-|--------|-------|-----------------|------|
-| **Sprint 1** | RPi setup, RPiOS bring-up, Display bring-up | **10-18 hrs** | Board configured, SPI wiring confirmed, LD7138 initializes and displays pixels on RPiOS |
-| **Sprint 2** | Buildroot integration & graphics layer | **15-22 hrs** | Working Buildroot image boots on RPi4B; SPI/HAL implementation; Graphics primitives started|
-| **Sprint 3** | Demo application & final polish | **10-18 hrs** | Graphics primitives completed; Library & demo running under Buildroot; code documentation polished |
-| **Total** | | **35-58 hrs** | - |
+| Sprint | Focus | Hours | Goal |
+|--------|-------|-------|------|
+| **Sprint 1** | RPi setup, RPiOS bring-up, Display bring-up | **16 hrs** | Board configured, SPI wiring confirmed, LD7138 initializes and displays pixels on RPiOS |
+| **Sprint 2** | Buildroot integration & graphics layer | **20 hrs** | Working Buildroot image boots on RPi4B; SPI/HAL implementation; ILI9488 Display working |
+| **Sprint 3** | Demo application & final polish | **12-22 hrs** | Graphics primitives completed; Library & demo running under Buildroot; code documentation polished |
+| **Total** | | **48-58 hrs** | - |
 
 > **Development strategy:** Initial development is done on Raspberry Pi OS (Debian-based, native toolchain, easy to iterate) to bring up the hardware and get the library working end-to-end. Once the code is confirmed functional, it is migrated into a Buildroot external package. This avoids the overhead of cross-compilation and SD card reflashing during the most exploratory, hardware-facing phase of work.
 
@@ -41,7 +41,7 @@
 
 **Goal:** Build a minimal Buildroot image for RPi4B, write and test the ~~LD7138~~ ILI9488 library, and confirm it runs correctly on hardware. Start the graphics layer.
 
-**Sprint 2 estimated total: 15-22 hours**
+**Sprint 2 total: 20 hours**
 
 ### [Wire ILI9488 to RPi4 and confirm functionality](https://github.com/jordankooyman/ili9488-userspace-driver/issues/7)
 
@@ -49,17 +49,17 @@
 
 ### [Implement ILI9488 HAL: Initialization Sequence and Control Commands](https://github.com/jordankooyman/ili9488-userspace-driver/issues/8)
 
-### [Implement Graphics Layer (draw_pixel, fill_screen, draw_rect)](https://github.com/jordankooyman/ili9488-userspace-driver/issues/3)
-
 ### [Set Up Buildroot Environment for RPi4B](https://github.com/jordankooyman/ili9488-userspace-driver/issues/2)
 
 ---
 
 ## Sprint 3 - Demo Application & Final Polish
 
-**Goal:** Graphics layer completed and fully tested. Demo written. Library & demo running under Buildroot. Code documentation polished.
+**Goal:** Buildroot image fully working. Graphics layer completed and fully tested. Demo written. Library & demo running under Buildroot. Code documentation polished.
 
-**Sprint 3 estimated total: 10-18 hours**
+**Sprint 3 estimated total: 12-22 hours**
+
+### [Buildroot Image Building with Appropriate Configurations](https://github.com/jordankooyman/ili9488-userspace-driver/issues/9)
 
 ### [Implement Graphics Layer (draw_pixel, fill_screen, draw_rect)](https://github.com/jordankooyman/ili9488-userspace-driver/issues/3)
 
