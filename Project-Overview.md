@@ -133,17 +133,22 @@ This project is not reusing any previous course content and is not being done in
 
 **a. Buildroot implementation:** This repository ([Buildroot repo](https://github.com/cu-ecen-aeld/final-project-jordankooyman))  **Not Final Structure*
 ```
-/
-├── README.md                        ← links to Project Overview wiki
-├── buildroot-external/
-│   ├── Config.in
-│   ├── external.mk
-│   └── package/
-│       └── ili9488/
-│           ├── Config.in
-│           └── ili9488.mk
-└── docs/
-    └── wiring.md                    ← RPi4B GPIO pin mapping to ~~LD7138~~ ILI9488
+final-project-jordankooyman/
+├── base_external/               # Buildroot external tree
+│   ├── board/rpi4/              # Boot config, cmdline, post-image script
+│   ├── configs/                 # Buildroot defconfig
+│   ├── package/ili9488/         # Custom Buildroot package for the driver
+│   ├── patches/libgpiod/        # libgpiod v2 package files (overrides v1)
+│   └── rootfs_overlay/          # Files copied into the rootfs at build time
+│       └── etc/
+│           ├── init.d/S99ili9488  # Autostart script for the demo
+│           └── inittab
+├── build.sh                     # Full build script (submodule init + make)
+├── clean.sh                     # Clean build output
+├── restore-libgpiod.sh          # Copies libgpiod v2 files into buildroot tree
+├── save-libgpiod.sh             # Saves current libgpiod files back to patches/
+├── shared.sh                    # Common variables used by build scripts
+└── README.md
 ```
 
 **b. Additional repository:** [ILI9488 Linux User Space Interface Driver](https://github.com/jordankooyman/ili9488-userspace-driver) **Not Final Structure*
