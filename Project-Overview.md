@@ -34,7 +34,7 @@ Since the LD7138 display cannot be made functional in the time available, due to
 |                     +--------------▼--------------+   |
 |                     |  SPI/GPIO Abstraction Layer |   |
 |                     |  (Linux: spidev ioctl,      |   |
-|                     |   libgpiod for RESET)       |   |
+|                     | libgpiod for RESET & DC/RS) |   |
 |                     +--------------+--------------+   |
 +------------------------------------|-----------------+
                                      |
