@@ -10,6 +10,6 @@
 ## Quick Links
 
 - [Main Repository](https://github.com/cu-ecen-aeld/final-project-jordankooyman)
-- [Library Repository](https://github.com/jordankooyman/ili9488-userspace-driver)
-- [Previous Display Attempt Repository](https://github.com/jordankooyman/ld7138-userspace-driver)
+- [Display Library Repository](https://github.com/jordankooyman/ili9488-userspace-driver)
+- [Previous Display Library Repository](https://github.com/jordankooyman/ld7138-userspace-driver)
 - [Sprint Board](https://github.com/users/jordankooyman/projects/1)
