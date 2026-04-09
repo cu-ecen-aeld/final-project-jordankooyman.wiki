@@ -89,6 +89,7 @@ Natively supported by Buildroot via the `raspberrypi4_64` defconfig. The BCM2711
 - **[`libgpiod`](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/)** - mainline Linux userspace GPIO library used to control the ~~A0 (command/data) and RSTB (reset)~~ Reset pins. Available as a standard Buildroot package (`BR2_PACKAGE_LIBGPIOD`).
 - **[Buildroot](https://github.com/buildroot/buildroot)** - embedded Linux build system. Standard packages used to configure the kernel, rootfs, and cross-toolchain.
 - **[TFT_eSPI](https://github.com/Bodmer/TFT_eSPI)** - A complete ILI9488 implementation to test hardware to ensure everything is working before development work on custom code begins, targeting 32-bit microcontrollers such as the ESP32-S3.
+- **[6x8 Pixel Font](https://github.com/idispatch/raster-fonts/blob/master/font-6x8.c)** - A complete ASCII pixel font in 6x8 size (repo has many sizes, only used this size). Imported directly and adapted into my code base.
 
 No third-party display driver libraries are used. The ~~LD7138~~ ILI9488 command encoder and graphics layer are implemented from scratch based on the datasheet.
 
