@@ -227,6 +227,19 @@ See the [Schedule Page](https://github.com/cu-ecen-aeld/final-project-jordankooy
 
 ---
 
+## Future Work
+
+- Add integer scaling to text rendering functions
+- Add additional fonts/sizes to text rendering
+- Improve modularity of wiring configuration used in SPI layer
+- Add additional graphics functions to graphics library
+- Improve dirty region tracking in framebuffer
+- Use the graphics interface to implement a game or UI, add GPIO-based inputs for user control (interactive demo or more)
+- Revisit LD7138 display and get hardware finalized
+- Thoroughly review/revise/test LD7138 startup sequence code to get display functional
+- Write HAL layer for LD7138, compatible with ILI9488 HAL layer interfaces
+- Port LD7138 to microcontroller, ideally interfacing with existing common libraries for displays such as TFT_eSPI or similar
+
 ## AI Assistance Log
 
 Links to AI chatbot conversations used in developing this document:
