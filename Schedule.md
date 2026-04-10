@@ -19,6 +19,8 @@
 
 > **Development strategy:** Initial development is done on Raspberry Pi OS (Debian-based, native toolchain, easy to iterate) to bring up the hardware and get the library working end-to-end. Once the code is confirmed functional, it is migrated into a Buildroot external package. This avoids the overhead of cross-compilation and SD card reflashing during the most exploratory, hardware-facing phase of work.
 
+Future work ideas can be found [here](https://github.com/cu-ecen-aeld/final-project-jordankooyman/wiki/Project-Overview#future-work).
+
 ---
 
 ## Sprint 1 - RPi Setup, RPiOS Bring-Up & Display Bring-Up
