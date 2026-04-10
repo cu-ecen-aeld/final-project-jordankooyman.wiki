@@ -14,8 +14,8 @@
 |--------|-------|-------|------|
 | **Sprint 1** | RPi setup, RPiOS bring-up, Display bring-up | **16 hrs** | Board configured, SPI wiring confirmed, LD7138 initializes and displays pixels on RPiOS |
 | **Sprint 2** | Buildroot integration & graphics layer | **20 hrs** | Working Buildroot image boots on RPi4B; SPI/HAL implementation; ILI9488 Display working |
-| **Sprint 3** | Demo application & final polish | **15 hrs** | Graphics primitives completed; Library & demo running under Buildroot; code documentation polished |
-| **Total** | | **51 hrs** | - |
+| **Sprint 3** | Demo application & final polish | **16 hrs** | Graphics primitives completed; Library & demo running under Buildroot; code documentation polished |
+| **Total** | | **52 hrs** | - |
 
 > **Development strategy:** Initial development is done on Raspberry Pi OS (Debian-based, native toolchain, easy to iterate) to bring up the hardware and get the library working end-to-end. Once the code is confirmed functional, it is migrated into a Buildroot external package. This avoids the overhead of cross-compilation and SD card reflashing during the most exploratory, hardware-facing phase of work.
 
@@ -59,7 +59,7 @@ Future work ideas can be found [here](https://github.com/cu-ecen-aeld/final-proj
 
 **Goal:** Buildroot image fully working. Graphics layer completed and fully tested. Demo written. Library & demo running under Buildroot. Code documentation polished. Bonus: Extend graphics library to display text.
 
-**Sprint 3 total: 15 hours**
+**Sprint 3 total: 16 hours**
 
 ### [Buildroot Image Building with Appropriate Configurations](https://github.com/jordankooyman/ili9488-userspace-driver/issues/9)
 
