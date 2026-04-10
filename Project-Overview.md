@@ -240,6 +240,10 @@ See the [Schedule Page](https://github.com/cu-ecen-aeld/final-project-jordankooy
 - Write HAL layer for LD7138, compatible with ILI9488 HAL layer interfaces
 - Port LD7138 to microcontroller, ideally interfacing with existing common libraries for displays such as TFT_eSPI or similar
 
+## Student Video Demos
+
+[Jordan Demo Video](https://github.com/cu-ecen-aeld/final-project-jordankooyman/wiki/Jordan's-Final-Project-Video)
+
 ## AI Assistance Log
 
 Links to AI chatbot conversations used in developing this document:
