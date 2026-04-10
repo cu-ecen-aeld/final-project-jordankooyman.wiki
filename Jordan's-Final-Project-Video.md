@@ -2,7 +2,7 @@
 This page provides an overview of Jordan's contribution to SPI Display Userspace Driver final project.
 
 # Video Outline
-[Video Link]
+[Video Link](https://youtu.be/s7fEDW3NSCU)
 
 The video demonstrates:
 - A Raspberry Pi 4B with an ILI9488-based 480x320 LCD Display connected via SPI
